@@ -2,166 +2,201 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { ShoppingCart, Minus, Plus, Trash2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
+import { ShoppingCart, Trash2 } from "lucide-react"
 import { useCart } from "@/components/cart/CartProvider"
-import { getSubtotal, TAX_RATE } from "@/store/cart-store"
+import { getSubtotal } from "@/store/cart-store"
+
+function formatPrice(cents: number) {
+  return `$${(cents / 100).toFixed(0)}`
+}
 
 export default function CartPage() {
   const store = useCart()
   const items = store((s) => s.items)
-  const clearCart = store((s) => s.clearCart)
   const updateQuantity = store((s) => s.updateQuantity)
   const removeItem = store((s) => s.removeItem)
+  const clearCart = store((s) => s.clearCart)
 
   const subtotalCents = getSubtotal(items)
-  const subtotal = subtotalCents / 100
-  const tax = subtotal * TAX_RATE
-  const total = subtotal + tax
+
+  if (items.length === 0) {
+    return (
+      <div className="max-w-7xl mx-auto">
+        <nav className="text-sm text-gray-500 mb-10 flex items-center gap-2">
+          <Link href="/" className="hover:text-gray-800">Home</Link>
+          <span>/</span>
+          <span className="text-gray-800 font-medium">Cart</span>
+        </nav>
+        <div className="flex flex-col items-center justify-center py-24 text-center gap-4">
+          <ShoppingCart className="h-16 w-16 text-gray-300" />
+          <p className="text-lg font-medium text-gray-700">Your cart is empty</p>
+          <Link
+            href="/products"
+            className="border border-gray-300 hover:border-gray-800 px-8 py-3 rounded text-sm font-medium transition-colors"
+          >
+            Return To Shop
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       {/* Breadcrumb */}
-      <p className="text-sm text-muted-foreground mb-6">
-        <Link href="/" className="hover:text-primary transition-colors">หน้าแรก</Link>
-        <span className="mx-2">/</span>
-        <span className="font-medium text-foreground">ตะกร้าสินค้า</span>
-      </p>
+      <nav className="text-sm text-gray-500 mb-10 flex items-center gap-2">
+        <Link href="/" className="hover:text-gray-800">Home</Link>
+        <span>/</span>
+        <span className="text-gray-800 font-medium">Cart</span>
+      </nav>
 
-      {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
-          <ShoppingCart className="h-20 w-20 text-muted-foreground" />
-          <div>
-            <p className="text-xl font-medium">ตะกร้าว่างเปล่า</p>
-            <p className="text-muted-foreground">เพิ่มสินค้าเพื่อเริ่มช้อปปิ้ง</p>
-          </div>
-          <Button asChild>
-            <Link href="/products">ดูสินค้าทั้งหมด</Link>
-          </Button>
+      {/* Cart table */}
+      <div className="w-full mb-6">
+        {/* Table header */}
+        <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-4 shadow-sm rounded-sm text-sm font-medium text-gray-700 mb-4">
+          <span>Product</span>
+          <span className="text-center">Price</span>
+          <span className="text-center">Quantity</span>
+          <span className="text-right">Subtotal</span>
+          <span></span>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left: Cart table */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Table header */}
-            <div className="hidden sm:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 py-3 border-b text-sm font-medium text-muted-foreground">
-              <span>สินค้า</span>
-              <span className="text-center">ราคา</span>
-              <span className="text-center">จำนวน</span>
-              <span className="text-center">ราคารวม</span>
-              <span></span>
-            </div>
 
-            {/* Table rows */}
-            {items.map((item) => {
-              const price = (item.product.price / 100).toFixed(2)
-              const lineTotal = ((item.product.price * item.quantity) / 100).toFixed(2)
-              return (
-                <div
-                  key={item.product.id}
-                  className="grid grid-cols-1 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 items-center py-4 border-b"
+        {/* Table rows */}
+        <div className="space-y-2">
+          {items.map((item) => {
+            const lineTotal = item.product.price * item.quantity
+            return (
+              <div
+                key={item.product.id}
+                className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-5 shadow-sm rounded-sm items-center"
+              >
+                {/* Product */}
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 bg-gray-100 rounded flex items-center justify-center shrink-0">
+                    <Image
+                      src={item.product.image}
+                      alt={item.product.name}
+                      width={56}
+                      height={56}
+                      className="object-contain"
+                      unoptimized
+                    />
+                  </div>
+                  <span className="text-sm">{item.product.name}</span>
+                </div>
+
+                {/* Price */}
+                <p className="text-sm text-center text-gray-500">
+                  {formatPrice(item.product.price)}
+                </p>
+
+                {/* Quantity — native number input */}
+                <div className="flex justify-center">
+                  <input
+                    type="number"
+                    min={1}
+                    title={`Quantity for ${item.product.name}`}
+                    value={item.quantity}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value)
+                      if (!isNaN(val) && val >= 1) {
+                        updateQuantity(item.product.id, val)
+                      }
+                    }}
+                    className="w-20 border border-gray-300 rounded px-3 py-2 text-sm text-center outline-none focus:ring-1 focus:ring-gray-400"
+                  />
+                </div>
+
+                {/* Subtotal */}
+                <p className="text-sm font-medium text-right">
+                  {formatPrice(lineTotal)}
+                </p>
+
+                {/* Delete */}
+                <button
+                  type="button"
+                  aria-label={`Remove ${item.product.name}`}
+                  onClick={() => removeItem(item.product.id)}
+                  className="text-gray-400 hover:text-[#DB4444] transition-colors"
                 >
-                  {/* Product */}
-                  <div className="flex items-center gap-3">
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md border bg-gray-50">
-                      <Image src={item.product.image} alt={item.product.name} fill className="object-cover" unoptimized />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium leading-tight">{item.product.name}</p>
-                      <p className="text-xs text-muted-foreground">{item.product.category}</p>
-                    </div>
-                  </div>
-
-                  {/* Price */}
-                  <p className="text-sm text-center font-medium">${price}</p>
-
-                  {/* Quantity */}
-                  <div className="flex items-center justify-center gap-1 border rounded-md w-fit mx-auto">
-                    <button
-                      type="button"
-                      title="ลดจำนวน"
-                      className="px-2 py-1.5 hover:bg-gray-100 transition-colors"
-                      onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                    >
-                      <Minus className="h-3 w-3" />
-                    </button>
-                    <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
-                    <button
-                      type="button"
-                      title="เพิ่มจำนวน"
-                      className="px-2 py-1.5 hover:bg-gray-100 transition-colors"
-                      onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                    >
-                      <Plus className="h-3 w-3" />
-                    </button>
-                  </div>
-
-                  {/* Line total */}
-                  <p className="text-sm text-center font-semibold text-primary">${lineTotal}</p>
-
-                  {/* Remove */}
-                  <button
-                    type="button"
-                    title="ลบสินค้า"
-                    className="text-muted-foreground hover:text-destructive transition-colors mx-auto"
-                    onClick={() => removeItem(item.product.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              )
-            })}
-
-            {/* Actions */}
-            <div className="flex items-center justify-between pt-2">
-              <Button variant="outline" asChild>
-                <Link href="/products">← ช้อปต่อ</Link>
-              </Button>
-              <Button variant="outline" onClick={clearCart} className="text-muted-foreground">
-                ล้างตะกร้า
-              </Button>
-            </div>
-
-            {/* Coupon */}
-            <div className="flex gap-2 pt-2">
-              <Input placeholder="รหัสคูปอง" className="max-w-xs" />
-              <Button variant="outline">ใช้คูปอง</Button>
-            </div>
-          </div>
-
-          {/* Right: Order summary */}
-          <div>
-            <div className="border rounded-lg p-6 space-y-4">
-              <h2 className="text-lg font-semibold">สรุปคำสั่งซื้อ</h2>
-              <Separator />
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">ราคาสินค้า</span>
-                  <span>${subtotal.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">ค่าจัดส่ง</span>
-                  <span className="text-green-600 font-medium">ฟรี</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">ภาษี (8%)</span>
-                  <span>${tax.toFixed(2)}</span>
-                </div>
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
-              <Separator />
-              <div className="flex justify-between font-semibold text-base">
-                <span>รวมทั้งหมด</span>
-                <span className="text-primary">${total.toFixed(2)}</span>
-              </div>
-              <Button className="w-full" size="lg">
-                ดำเนินการชำระเงิน
-              </Button>
-            </div>
-          </div>
+            )
+          })}
         </div>
-      )}
+      </div>
+
+      {/* Action buttons */}
+      <div className="flex items-center justify-between mb-12">
+        <Link
+          href="/products"
+          className="border border-gray-300 hover:border-gray-800 px-8 py-3 rounded text-sm font-medium transition-colors"
+        >
+          Return To Shop
+        </Link>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={clearCart}
+            className="border border-gray-300 hover:border-[#DB4444] hover:text-[#DB4444] px-6 py-3 rounded text-sm font-medium transition-colors flex items-center gap-2"
+          >
+            <Trash2 className="h-4 w-4" />
+            Clear Cart
+          </button>
+          <button
+            type="button"
+            className="border border-gray-300 hover:border-gray-800 px-8 py-3 rounded text-sm font-medium transition-colors"
+          >
+            Update Cart
+          </button>
+        </div>
+      </div>
+
+      {/* Coupon + Cart Total */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        {/* Coupon */}
+        <div className="flex gap-4">
+          <input
+            type="text"
+            placeholder="Coupon Code"
+            className="flex-1 border border-gray-300 rounded px-4 py-3 text-sm outline-none focus:ring-1 focus:ring-gray-400 placeholder-gray-400"
+          />
+          <button
+            type="button"
+            className="bg-[#DB4444] hover:bg-red-600 text-white px-8 py-3 rounded text-sm font-medium transition-colors shrink-0"
+          >
+            Apply Coupon
+          </button>
+        </div>
+
+        {/* Cart Total box */}
+        <div className="border border-gray-300 rounded-sm p-6 space-y-4">
+          <h2 className="text-base font-semibold">Cart Total</h2>
+
+          <div className="flex justify-between text-sm py-3 border-t border-gray-200">
+            <span>Subtotal:</span>
+            <span className="font-medium">{formatPrice(subtotalCents)}</span>
+          </div>
+
+          <div className="flex justify-between text-sm py-3 border-t border-gray-200">
+            <span>Shipping:</span>
+            <span className="font-medium">Free</span>
+          </div>
+
+          <div className="flex justify-between text-sm font-semibold py-3 border-t border-gray-200">
+            <span>Total:</span>
+            <span>{formatPrice(subtotalCents)}</span>
+          </div>
+
+          <Link
+            href="/checkout"
+            className="block w-full bg-[#DB4444] hover:bg-red-600 text-white text-center py-4 rounded text-sm font-medium transition-colors mt-2"
+          >
+            Proceed to checkout
+          </Link>
+        </div>
+      </div>
     </div>
   )
 }

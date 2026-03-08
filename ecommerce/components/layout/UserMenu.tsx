@@ -10,39 +10,32 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 
 export default function UserMenu() {
   const { data: session } = useSession()
 
   if (!session) {
     return (
-      <Link href="/login">
-        <Button variant="ghost" size="icon" aria-label="เข้าสู่ระบบ">
-          <User className="h-5 w-5" />
-        </Button>
+      <Link
+        href="/login"
+        aria-label="เข้าสู่ระบบ"
+        className="inline-flex items-center justify-center w-9 h-9 hover:bg-accent rounded-md transition-colors focus-visible:outline-none"
+      >
+        <User className="h-5 w-5" />
       </Link>
     )
   }
 
-  const initials = session.user?.name
-    ?.split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2) ?? "U"
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-          <Avatar className="h-9 w-9">
-            <AvatarFallback className="bg-primary text-primary-foreground text-sm">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-        </Button>
+        <button
+          type="button"
+          aria-label="Account menu"
+          className="relative inline-flex items-center justify-center w-9 h-9 hover:bg-accent rounded-md transition-colors focus-visible:outline-none"
+        >
+          <User className="h-5 w-5" />
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">
         <DropdownMenuItem asChild>
