@@ -1,12 +1,12 @@
 "use client"
 
 import { useSession, signOut } from "next-auth/react"
-import { LogOut, User } from "lucide-react"
+import { LogOut, User, ShoppingBag, XCircle, Star, Settings } from "lucide-react"
+import Link from "next/link"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -16,7 +16,15 @@ import { Button } from "@/components/ui/button"
 export default function UserMenu() {
   const { data: session } = useSession()
 
-  if (!session) return null
+  if (!session) {
+    return (
+      <Link href="/login">
+        <Button variant="ghost" size="icon" aria-label="เข้าสู่ระบบ">
+          <User className="h-5 w-5" />
+        </Button>
+      </Link>
+    )
+  }
 
   const initials = session.user?.name
     ?.split(" ")
@@ -37,24 +45,37 @@ export default function UserMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium">{session.user?.name}</p>
-            <p className="text-xs text-muted-foreground">{session.user?.email}</p>
-          </div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <User className="mr-2 h-4 w-4" />
-          โปรไฟล์
+        <DropdownMenuItem asChild>
+          <Link href="/account" className="flex items-center gap-2 cursor-pointer">
+            <Settings className="h-4 w-4" />
+            Manage My Account
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/account" className="flex items-center gap-2 cursor-pointer">
+            <ShoppingBag className="h-4 w-4" />
+            My Order
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/account/cancellations" className="flex items-center gap-2 cursor-pointer">
+            <XCircle className="h-4 w-4" />
+            My Cancellations
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/account/reviews" className="flex items-center gap-2 cursor-pointer">
+            <Star className="h-4 w-4" />
+            My Reviews
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="text-destructive focus:text-destructive"
+          className="text-destructive focus:text-destructive cursor-pointer"
           onClick={() => signOut({ callbackUrl: "/login" })}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          ออกจากระบบ
+          Logout
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

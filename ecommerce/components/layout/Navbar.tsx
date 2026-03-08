@@ -1,32 +1,40 @@
+"use client"
+
 import Link from "next/link"
-import { CATEGORIES } from "@/lib/data/products"
+import { useSession } from "next-auth/react"
+import { usePathname } from "next/navigation"
 
 export default function Navbar() {
+  const { data: session } = useSession()
+  const pathname = usePathname()
+
+  const links = [
+    { href: "/", label: "Home" },
+    { href: "/contact", label: "Contact" },
+    { href: "/about", label: "About" },
+    ...(!session ? [{ href: "/signup", label: "Sign Up" }] : []),
+  ]
+
   return (
-    <nav className="hidden md:block w-full border-b bg-background">
+    <nav className="hidden md:block w-full border-b bg-white">
       <div className="container mx-auto px-4">
-        <div className="flex items-center gap-1 h-11 overflow-x-auto">
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap"
-          >
-            หน้าแรก
-          </Link>
-          <Link
-            href="/products"
-            className="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap"
-          >
-            สินค้าทั้งหมด
-          </Link>
-          {CATEGORIES.map((cat) => (
-            <Link
-              key={cat}
-              href={`/products?category=${cat}`}
-              className="px-3 py-1.5 rounded-md text-sm hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap"
-            >
-              {cat}
-            </Link>
-          ))}
+        <div className="flex items-center gap-6 h-11">
+          {links.map(({ href, label }) => {
+            const isActive = pathname === href
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`text-sm font-medium transition-colors relative ${
+                  isActive
+                    ? "text-gray-900 underline underline-offset-4"
+                    : "text-gray-700 hover:text-primary"
+                }`}
+              >
+                {label}
+              </Link>
+            )
+          })}
         </div>
       </div>
     </nav>

@@ -1,9 +1,7 @@
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { ChevronLeft } from "lucide-react"
-import { getProductById } from "@/lib/data/products"
+import { getProductById, PRODUCTS } from "@/lib/data/products"
 import ProductDetail from "@/components/products/ProductDetail"
-import { Button } from "@/components/ui/button"
 
 interface ProductPageProps {
   params: Promise<{ id: string }>
@@ -15,15 +13,27 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   if (!product) notFound()
 
+  // สินค้าหมวดเดียวกัน ยกเว้นตัวเอง, max 4 ชิ้น
+  const sameCategory = PRODUCTS.filter(
+    (p) => p.category === product.category && p.id !== product.id
+  )
+  const otherProducts = PRODUCTS.filter(
+    (p) => p.category !== product.category && p.id !== product.id
+  )
+  const relatedProducts = [...sameCategory, ...otherProducts].slice(0, 4)
+
   return (
     <div>
-      <Button variant="ghost" size="sm" asChild className="mb-6 -ml-2 gap-1">
-        <Link href="/products">
-          <ChevronLeft className="h-4 w-4" />
-          กลับไปยังสินค้า
-        </Link>
-      </Button>
-      <ProductDetail product={product} />
+      {/* Breadcrumb */}
+      <nav className="text-sm text-gray-500 mb-8 flex items-center gap-2 flex-wrap">
+        <Link href="/account" className="hover:text-gray-800">Account</Link>
+        <span>/</span>
+        <Link href="/products" className="hover:text-gray-800">{product.category}</Link>
+        <span>/</span>
+        <span className="text-gray-800 font-medium">{product.name}</span>
+      </nav>
+
+      <ProductDetail product={product} relatedProducts={relatedProducts} />
     </div>
   )
 }

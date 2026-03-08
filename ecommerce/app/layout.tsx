@@ -23,7 +23,7 @@ export default async function RootLayout({
   const session = await auth()
   return (
     <html lang="th">
-      <body className={`${prompt.variable} antialiased`}>
+      <body className={`${prompt.variable} font-sans antialiased`}>
         <SessionProvider session={session}>{children}</SessionProvider>
       </body>
     </html>
