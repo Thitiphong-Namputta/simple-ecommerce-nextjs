@@ -129,12 +129,18 @@ export const FLASH_SALE_PRODUCTS = PRODUCTS.slice(0, 5)
 export const NEW_ARRIVAL_PRODUCTS = PRODUCTS.slice(8, 12)
 
 export const CATEGORIES_DISPLAY = [
-  { name: "Phones",      icon: "Smartphone" },
-  { name: "Computers",   icon: "Monitor" },
-  { name: "SmartWatch",  icon: "Watch" },
-  { name: "Camera",      icon: "Camera" },
-  { name: "HeadPhones",  icon: "Headphones" },
-  { name: "Gaming",      icon: "Gamepad2" },
+  { name: "Phones",        icon: "Smartphone" },
+  { name: "Computers",     icon: "Monitor" },
+  { name: "SmartWatch",    icon: "Watch" },
+  { name: "Camera",        icon: "Camera" },
+  { name: "HeadPhones",    icon: "Headphones" },
+  { name: "Gaming",        icon: "Gamepad2" },
+  { name: "Clothing",      icon: "Shirt" },
+  { name: "Sports",        icon: "Dumbbell" },
+  { name: "Home",          icon: "Home" },
+  { name: "Accessories",   icon: "Briefcase" },
+  { name: "Medicine",      icon: "Pill" },
+  { name: "Baby & Toys",   icon: "Baby" },
 ]
 
 export const CATEGORIES = [...new Set(PRODUCTS.map((p) => p.category))]

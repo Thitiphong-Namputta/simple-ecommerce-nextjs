@@ -26,7 +26,7 @@ function ArrivalTile({
         unoptimized
       />
       {/* Dark gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
       {/* Text */}
       <div className="absolute bottom-4 left-4 text-white">
         <h3 className="font-bold text-base">{product.name}</h3>
@@ -40,7 +40,7 @@ export default function NewArrivalGrid({ products }: NewArrivalGridProps) {
   const [main, ...rest] = products
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 h-[500px]">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 h-125">
       {/* Left: tall main tile */}
       {main && <ArrivalTile product={main} className="h-full" />}
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useRef, useEffect } from "react"
+import { createContext, useContext, useMemo } from "react"
 import { useSession } from "next-auth/react"
 import { createCartStore, type CartStore } from "@/store/cart-store"
 
@@ -9,16 +9,10 @@ const CartContext = createContext<CartStore | null>(null)
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession()
   const userId = session?.user?.id ?? "guest"
-  const storeRef = useRef<CartStore | null>(null)
-  const prevUserIdRef = useRef<string>(userId)
-
-  if (!storeRef.current || prevUserIdRef.current !== userId) {
-    storeRef.current = createCartStore(userId)
-    prevUserIdRef.current = userId
-  }
+  const store = useMemo(() => createCartStore(userId), [userId])
 
   return (
-    <CartContext.Provider value={storeRef.current}>
+    <CartContext.Provider value={store}>
       {children}
     </CartContext.Provider>
   )

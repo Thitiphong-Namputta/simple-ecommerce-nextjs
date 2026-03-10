@@ -3,6 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ShoppingCart, Trash2 } from "lucide-react"
+import { AnimatePresence, motion } from "framer-motion"
 import { useCart } from "@/components/cart/CartProvider"
 import { getSubtotal } from "@/store/cart-store"
 
@@ -62,12 +63,18 @@ export default function CartPage() {
         </div>
 
         {/* Table rows */}
-        <div className="space-y-2">
+        <AnimatePresence initial={false}>
+          <div className="space-y-2">
           {items.map((item) => {
             const lineTotal = item.product.price * item.quantity
             return (
-              <div
+              <motion.div
                 key={item.product.id}
+                layout
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -60, transition: { duration: 0.25 } }}
+                transition={{ duration: 0.2 }}
                 className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-6 py-5 shadow-sm rounded-sm items-center"
               >
                 {/* Product */}
@@ -121,10 +128,11 @@ export default function CartPage() {
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
-              </div>
+              </motion.div>
             )
           })}
-        </div>
+          </div>
+        </AnimatePresence>
       </div>
 
       {/* Action buttons */}

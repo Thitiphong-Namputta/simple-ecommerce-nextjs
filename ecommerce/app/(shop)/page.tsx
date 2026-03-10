@@ -9,6 +9,7 @@ import MusicPromoBanner from "@/components/home/MusicPromoBanner"
 import NewArrivalGrid from "@/components/home/NewArrivalGrid"
 import ServicesRow from "@/components/home/ServicesRow"
 import SectionHeader from "@/components/home/SectionHeader"
+import ExploreProducts from "@/components/home/ExploreProducts"
 
 export default function HomePage() {
   return (
@@ -41,15 +42,7 @@ export default function HomePage() {
         <MusicPromoBanner />
 
         {/* Explore Our Products */}
-        <section>
-          <SectionHeader label="Our Products" title="Explore Our Products" />
-          <ProductGrid products={PRODUCTS} />
-          <div className="flex justify-center mt-8">
-            <Button asChild className="px-12">
-              <Link href="/products">View All Products</Link>
-            </Button>
-          </div>
-        </section>
+        <ExploreProducts products={PRODUCTS} />
 
         {/* New Arrival */}
         <section>
