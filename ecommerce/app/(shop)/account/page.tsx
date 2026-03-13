@@ -3,8 +3,6 @@
 import { useSession } from "next-auth/react"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { useState } from "react"
-
 const MENU = [
   {
     group: "Manage My Account",
@@ -17,6 +15,7 @@ const MENU = [
   {
     group: "My Orders",
     items: [
+      { label: "My Orders", href: "/account/orders" },
       { label: "My Returns", href: "/account/returns" },
       { label: "My Cancellations", href: "/account/cancellations" },
     ],
@@ -29,16 +28,6 @@ const MENU = [
 
 export default function AccountPage() {
   const { data: session, status } = useSession()
-
-  const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    email: session?.user?.email ?? "",
-    address: "",
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  })
 
   if (status === "loading") return null
   if (!session) redirect("/login")
@@ -96,16 +85,18 @@ export default function AccountPage() {
             {/* Name row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-600 mb-1">First Name</label>
+                <label htmlFor="firstName" className="block text-sm text-gray-600 mb-1">First Name</label>
                 <input
+                  id="firstName"
                   type="text"
                   defaultValue={defaultFirstName}
                   className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1">Last Name</label>
+                <label htmlFor="lastName" className="block text-sm text-gray-600 mb-1">Last Name</label>
                 <input
+                  id="lastName"
                   type="text"
                   defaultValue={defaultLastName}
                   className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
@@ -116,16 +107,18 @@ export default function AccountPage() {
             {/* Email + Address row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-600 mb-1">Email</label>
+                <label htmlFor="profileEmail" className="block text-sm text-gray-600 mb-1">Email</label>
                 <input
+                  id="profileEmail"
                   type="email"
                   defaultValue={session.user?.email ?? ""}
                   className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1">Address</label>
+                <label htmlFor="address" className="block text-sm text-gray-600 mb-1">Address</label>
                 <input
+                  id="address"
                   type="text"
                   placeholder="Kingston, 5236, United State"
                   className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
@@ -135,19 +128,25 @@ export default function AccountPage() {
 
             {/* Password Changes */}
             <div>
-              <label className="block text-sm text-gray-600 mb-3">Password Changes</label>
+              <p className="text-sm text-gray-600 mb-3">Password Changes</p>
               <div className="space-y-3">
+                <label htmlFor="currentPassword" className="sr-only">Current Password</label>
                 <input
+                  id="currentPassword"
                   type="password"
                   placeholder="Current Password"
                   className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
                 />
+                <label htmlFor="newPassword" className="sr-only">New Password</label>
                 <input
+                  id="newPassword"
                   type="password"
                   placeholder="New Password"
                   className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
                 />
+                <label htmlFor="confirmPassword" className="sr-only">Confirm New Password</label>
                 <input
+                  id="confirmPassword"
                   type="password"
                   placeholder="Confirm New Password"
                   className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"

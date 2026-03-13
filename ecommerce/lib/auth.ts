@@ -1,11 +1,7 @@
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { z } from "zod"
-
-const MOCK_USERS = [
-  { id: "1", name: "Alice Smith", email: "alice@example.com", password: "password123" },
-  { id: "2", name: "Bob Johnson", email: "bob@example.com", password: "password456" },
-]
+import type { BackendAuthResponse } from "@/types"
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -23,12 +19,34 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const parsed = credentialsSchema.safeParse(credentials)
         if (!parsed.success) return null
 
-        const user = MOCK_USERS.find(
-          (u) => u.email === parsed.data.email && u.password === parsed.data.password
-        )
-        if (!user) return null
+        try {
+          const res = await fetch(
+            `${process.env.BACKEND_URL}/api/v1/auth/signin`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email: parsed.data.email,
+                password: parsed.data.password,
+              }),
+              cache: "no-store",
+            }
+          )
 
-        return { id: user.id, name: user.name, email: user.email }
+          if (!res.ok) return null
+
+          const body: BackendAuthResponse = await res.json()
+          if (!body.success) return null
+
+          return {
+            id: body.data.user.id,
+            name: body.data.user.name,
+            email: body.data.user.email,
+            backendToken: body.data.token,
+          }
+        } catch {
+          return null
+        }
       },
     }),
   ],
@@ -37,11 +55,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   callbacks: {
     jwt({ token, user }) {
-      if (user) token.id = user.id
+      if (user) {
+        token.id = user.id
+        token.backendToken = user.backendToken
+      }
       return token
     },
     session({ session, token }) {
       if (token.id) session.user.id = token.id as string
+      if (token.backendToken) session.user.backendToken = token.backendToken as string
       return session
     },
   },

@@ -39,68 +39,75 @@ export default function CheckoutPage() {
         {/* Left: Billing form */}
         <form className="space-y-5">
           <div>
-            <label className="block text-sm text-gray-700 mb-1.5">
+            <label htmlFor="firstName" className="block text-sm text-gray-700 mb-1.5">
               First Name <span className="text-[#DB4444]">*</span>
             </label>
             <input
+              id="firstName"
               type="text"
               className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-gray-700 mb-1.5">Company Name</label>
+            <label htmlFor="companyName" className="block text-sm text-gray-700 mb-1.5">Company Name</label>
             <input
+              id="companyName"
               type="text"
               className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-gray-700 mb-1.5">
+            <label htmlFor="streetAddress" className="block text-sm text-gray-700 mb-1.5">
               Street Address <span className="text-[#DB4444]">*</span>
             </label>
             <input
+              id="streetAddress"
               type="text"
               className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-gray-700 mb-1.5">
+            <label htmlFor="apartment" className="block text-sm text-gray-700 mb-1.5">
               Apartment, floor, etc. (optional)
             </label>
             <input
+              id="apartment"
               type="text"
               className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-gray-700 mb-1.5">
+            <label htmlFor="city" className="block text-sm text-gray-700 mb-1.5">
               Town/City <span className="text-[#DB4444]">*</span>
             </label>
             <input
+              id="city"
               type="text"
               className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-gray-700 mb-1.5">
+            <label htmlFor="phone" className="block text-sm text-gray-700 mb-1.5">
               Phone Number <span className="text-[#DB4444]">*</span>
             </label>
             <input
+              id="phone"
               type="tel"
               className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-gray-700 mb-1.5">
+            <label htmlFor="email" className="block text-sm text-gray-700 mb-1.5">
               Email Address <span className="text-[#DB4444]">*</span>
             </label>
             <input
+              id="email"
               type="email"
               className="w-full px-4 py-3 bg-gray-100 rounded text-sm outline-none focus:bg-white focus:ring-1 focus:ring-[#DB4444]"
             />

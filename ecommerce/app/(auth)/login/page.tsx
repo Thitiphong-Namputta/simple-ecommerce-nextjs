@@ -45,11 +45,6 @@ export default async function LoginPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <LoginForm />
-            <div className="p-3 rounded-md bg-gray-50 border text-sm text-muted-foreground">
-              <p className="font-medium mb-1 text-foreground">บัญชีทดสอบ:</p>
-              <p>alice@example.com / password123</p>
-              <p>bob@example.com / password456</p>
-            </div>
           </CardContent>
         </Card>
       </div>
